@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auguste Ulrich Djomatin Aho — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ==================== THÈMES & VARIABLES ==================== */
+    :root, [data-theme="light"] {
+      --bg: #E6DAC8;            /* Beige plus doux et chaud */
+      --bg-alt: #DBD0BF;
+      --surface: #F7F1E8;       /* Blanc cassé / crème au lieu de blanc pur */
+      --surface-soft: rgba(247, 241, 232, 0.9);
+      --text: #1E1414;
+      --text-muted: #5C4A47;
+      --accent: #C81D25;        /* Rouge */
+      --accent-2: #9E141A;
+      --accent-soft: rgba(200, 29, 37, 0.12);
+      --border: rgba(30, 20, 20, 0.14);
+      --shadow: 0 18px 45px rgba(90, 25, 25, 0.1);
+      --saber-main: #E01E26;    /* Totalement rouge en mode clair */
+      --saber-glow: rgba(224, 30, 38, 0.75);
+      --duel-p1: #C81D25;
+      --duel-p2: #2B2120;
+    }
+
+    [data-theme="dark"] {
+      --bg: #07090F;            /* Noir profond */
+      --bg-alt: #0C101B;
+      --surface: #111625;
+      --surface-soft: rgba(17, 22, 37, 0.85);
+      --text: #F2F5FC;
+      --text-muted: #98A6C2;
+      --accent: #1E6BFF;        /* Bleu */
+      --accent-2: #FF2A3B;      /* Rouge */
+      --accent-soft: rgba(255, 42, 59, 0.14);
+      --border: rgba(255, 42, 59, 0.22);
+      --shadow: 0 20px 55px rgba(255, 25, 45, 0.14);
+      --saber-main: #1E6BFF;    /* Totalement bleu en mode sombre */
+      --saber-glow: rgba(30, 107, 255, 0.8);
+      --duel-p1: #1E6BFF;
+      --duel-p2: #FF2A3B;
+    }
+
+    [data-theme="dark"] body {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(255, 42, 59, 0.14), transparent 38%),
+        radial-gradient(circle at 12% 80%, rgba(30, 107, 255, 0.12), transparent 42%),
+        var(--bg);
+    }
+
+    [data-theme="dark"] .hero h1 span,
+    [data-theme="dark"] .badge,
+    [data-theme="dark"] .project-tag {
+      color: var(--accent-2);
+    }
+
+    [data-theme="dark"] .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 10px 26px rgba(255, 42, 59, 0.28);
+    }
+
+    [data-theme="dark"] .project-card:hover,
+    [data-theme="dark"] .contact-item:hover,
+    [data-theme="dark"] .theme-btn:hover {
+      border-color: var(--accent-2);
+      box-shadow: 0 14px 34px rgba(255, 42, 59, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    /* Conservation de la police Inter pour le nom et le logo */
+    .hero h1, .logo, footer {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Curseur système masqué sur desktop */
+    @media (hover: hover) and (pointer: fine) {
+      body, a, button, input, textarea, .duel-canvas {
+        cursor: none !important;
+      }
+    }
+
+    /* ==================== CANVAS CURSEUR GLOBAL ==================== */
+    #global-cursor-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ==================== SABRE LASER D'ARRIÈRE-PLAN (DROITE) ==================== */
+    .bg-saber-wrapper {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 76vh;
+      width: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      z-index: 40;
+      pointer-events: none;
+    }
+    .bg-saber-toggle {
+      pointer-events: auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--saber-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .bg-saber-toggle:hover { transform: scale(1.1); }
+    .bg-saber-track {
+      position: relative;
+      width: 10px;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .bg-saber-blade {
+      width: 10px;
+      height: 0%;
+      border-radius: 99px 99px 2px 2px;
+      background: #FFFFFF;
+      box-shadow:
+        0 0 8px var(--saber-main),
+        0 0 18px var(--saber-main),
+        0 0 34px var(--saber-glow);
+      transition: height 0.12s linear, opacity 0.2s ease;
+    }
+    .bg-saber-hilt {
+      width: 22px;
+      height: 68px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #1b1b1e, #6e737b 45%, #24262b 80%, #0f1012);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+    }
+    .bg-saber-hilt::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: -3px;
+      right: -3px;
+      height: 8px;
+      border-radius: 3px;
+      background: #444952;
+    }
+    .bg-saber-hilt::after {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 16px;
+      border-radius: 3px;
+      background: var(--saber-main);
+      box-shadow: 0 0 8px var(--saber-glow);
+    }
+
+    @media (max-width: 768px) {
+      .bg-saber-wrapper { right: 6px; height: 56vh; }
+      .bg-saber-hilt { width: 16px; height: 48px; }
+    }
+
+    /* ==================== HEADER / NAV ==================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .logo span { color: var(--accent); }
+    [data-theme="dark"] .logo span { color: var(--accent-2); }
+
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .weapon-switcher {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .weapon-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+    }
+    .weapon-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+    }
+    .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 820px) {
+      .nav-links { display: none; }
+      .weapon-label { display: none; }
+    }
+
+    /* ==================== LAYOUT & SECTIONS ==================== */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    section { padding: 4.5rem 0; }
+    .section-title {
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.6rem;
+    }
+    .section-subtitle {
+      color: var(--text-muted);
+      max-width: 650px;
+      margin-bottom: 2.2rem;
+    }
+
+    /* ==================== SÉPARATEURS SABRE LASER ==================== */
+    .saber-divider {
+      max-width: 1140px;
+      margin: 0.75rem auto;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+    /* Manche métallique du sabre laser */
+    .saber-divider::before {
+      content: "";
+      width: 58px;
+      height: 14px;
+      flex-shrink: 0;
+      border-radius: 4px 2px 2px 4px;
+      background: linear-gradient(180deg, #1b1b1e, #787e88 45%, #24262b 80%, #0f1012);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset -6px 0 0 #3f444d;
+      z-index: 2;
+    }
+    /* Lame lumineuse qui s'allume de gauche à droite */
+    .saber-divider::after {
+      content: "";
+      flex: 1;
+      height: 7px;
+      border-radius: 0 99px 99px 0;
+      background: #FFFFFF;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      opacity: 0;
+      box-shadow:
+        0 0 8px var(--saber-main),
+        0 0 18px var(--saber-main),
+        0 0 32px var(--saber-glow);
+    }
+    .saber-divider.lit::after {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    /* ==================== HERO ==================== */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 2.5rem;
+      align-items: center;
+      min-height: 78vh;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 1.1rem;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      margin-bottom: 1rem;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 1.8rem;
+      max-width: 540px;
+    }
+    .cta-row { display: flex; gap: 0.9rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 1.5rem;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border: 1.5px solid transparent;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.16);
+    }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    .logo3d-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 1rem;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    #logo-3d-canvas {
+      width: 100%;
+      height: 360px;
+      display: block;
+      border-radius: 20px;
+    }
+    .logo3d-hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; text-align: left; }
+      #logo-3d-canvas { height: 280px; }
+    }
+
+    /* ==================== ARÈNES DE DUELS JOUABLES ==================== */
+    .duel-card {
+      margin-top: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .duel-header {
+      padding: 0.9rem 1.3rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .duel-stage {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      background: radial-gradient(circle at 50% 45%, var(--accent-soft), var(--bg-alt));
+    }
+    .duel-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .duel-tip {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .duel-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 9, 15, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      color: #FFFFFF;
+      text-align: center;
+      padding: 1rem;
+    }
+    .duel-overlay.visible { display: flex; }
+    .duel-overlay h3 { font-size: 1.6rem; font-weight: 900; }
+
+    /* ==================== GRILLES & CARTES ==================== */
+    .skills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .skill-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.4rem;
+    }
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .project-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+    .project-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+    .project-card h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .project-card p { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1rem; }
+    .tech-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .tech-row span {
+      background: var(--bg);
+      padding: 0.2rem 0.55rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* ==================== CONTACT ==================== */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.25rem;
+      text-decoration: none;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .contact-item:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+    .contact-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Overlay global pour le curseur Power Ranger multi-armes -->
+  <canvas id="global-cursor-canvas"></canvas>
+
+  <!-- Sabre laser vertical fixe à droite -->
+  <div class="bg-saber-wrapper" aria-hidden="true">
+    <button id="bg-saber-toggle" class="bg-saber-toggle" title="Allumer / Éteindre le sabre">⏻</button>
+    <div class="bg-saber-track">
+      <div id="bg-saber-blade" class="bg-saber-blade"></div>
+    </div>
+    <div class="bg-saber-hilt"></div>
+  </div>
+
+  <!-- Navigation -->
+  <header>
+    <nav class="nav">
+      <a href="#top" class="logo">AUD<span>.</span></a>
+      <ul class="nav-links">
+        <li><a href="#top">Accueil</a></li>
+        <li><a href="#about">À propos</a></li>
+        <li><a href="#skills">Compétences</a></li>
+        <li><a href="#projects">Projets</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <div class="nav-controls">
+        <div class="weapon-switcher" role="group" aria-label="Choisir l'arme du curseur">
+          <button class="weapon-btn active" data-weapon="saber">⚔️ <span class="weapon-label">Sabre</span></button>
+          <button class="weapon-btn" data-weapon="blaster">🔫 <span class="weapon-label">Blaster</span></button>
+          <button class="weapon-btn" data-weapon="ship">🚀 <span class="weapon-label">Vaisseau</span></button>
+        </div>
+        <button id="theme-toggle" class="theme-btn">🌙 Mode sombre</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="badge">⚡ Étudiant en Informatique • SUPINFO Lille (PGE 1)</div>
+        <h1>Auguste Ulrich <span>Djomatin Aho</span></h1>
+        <p>
+          Passionné par le développement web, l'algorithmique et les interfaces interactives.
+          Explore mon univers en mode <strong>Clair (Rouge / Blanc / Beige)</strong> ou
+          <strong>Sombre (Noir / Bleu / Rouge)</strong> et affronte mes adversaires dans les arènes 3D !
+        </p>
+        <div class="cta-row">
+          <a href="#projects" class="btn btn-primary">Voir mes projets</a>
+          <a href="#contact" class="btn btn-outline">Me contacter</a>
+        </div>
+      </div>
+
+      <div class="logo3d-card">
+        <canvas id="logo-3d-canvas"></canvas>
+        <div class="logo3d-hint">Bouge ta souris pour faire pivoter le logo 3D AUD.</div>
+      </div>
+    </section>
+
+    <div class="saber-divider"></div>
+
+    <!-- À propos + Arène 1 -->
+    <section id="about">
+      <h2 class="section-title">À propos</h2>
+      <p class="section-subtitle">
+        Actuellement en première année de Programme Grande École à <strong>SUPINFO Lille</strong>,
+        je conçois des applications web modulaires, des jeux algorithmiques en Python et des expériences
+        interactives. J'aime les défis en équipe comme le marathon <em>Vibe Coding Arena II</em> à EuraTechnologies.
+      </p>
+
+      <div class="duel-card">
+        <div class="duel-header">
+          <span>⚔️ Arène I — Duel de l'Éveil</span>
+          <span class="duel-score">HP Joueur vs Adversaire</span>
+        </div>
+        <div class="duel-stage">
+          <canvas class="duel-canvas" data-duel="0"></canvas>
+          <div class="duel-tip" data-tip="0">Clic = coup de sabre critique</div>
+          <div class="duel-overlay" data-overlay="0">
+            <h3 data-status="0">VICTOIRE !</h3>
+            <button class="btn btn-primary" data-revive="0">Ressusciter l'adversaire</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="saber-divider"></div>
+
+    <!-- Compétences + Arène 2 -->
+    <section id="skills">
+      <h2 class="section-title">Compétences clés</h2>
+      <p class="section-subtitle">Les technologies et fondations que j'utilise au quotidien dans mes projets.</p>
+
+      <div class="skills-grid">
+        <span class="skill-pill">HTML5 &amp; CSS3</span>
+        <span class="skill-pill">JavaScript (DOM, Fetch API, ES Modules)</span>
+        <span class="skill-pill">Python (POO, Tkinter)</span>
+        <span class="skill-pill">Langage C</span>
+        <span class="skill-pill">Git &amp; GitHub</span>
+        <span class="skill-pill">Responsive Design &amp; Lighthouse</span>
+        <span class="skill-pill">Logique numérique &amp; Réseaux</span>
+        <span class="skill-pill">Vercel &amp; Netlify</span>
+      </div>
+
+      <div class="duel-card">
+        <div class="duel-header">
+          <span>⚔️ Arène II — Forge Algorithmique</span>
+          <span class="duel-score">Combat en temps réel</span>
+        </div>
+        <div class="duel-stage">
+          <canvas class="duel-canvas" data-duel="1"></canvas>
+          <div class="duel-tip" data-tip="1">Clic = coup de sabre critique</div>
+          <div class="duel-overlay" data-overlay="1">
+            <h3 data-status="1">VICTOIRE !</h3>
+            <button class="btn btn-primary" data-revive="1">Ressusciter l'adversaire</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="saber-divider"></div>
+
+    <!-- Projets + Arène 3 -->
+    <section id="projects">
+      <h2 class="section-title">Mes Projets</h2>
+      <p class="section-subtitle">Une sélection de mes applications web, sites e-commerce et projets algorithmiques.</p>
+
+      <div class="projects-grid">
+        <article class="project-card">
+          <div>
+            <span class="project-tag">E-Commerce</span>
+            <h3>MIKE'S SHOP</h3>
+            <p>Site e-commerce responsive multi-pages optimisé pour la performance et l'accessibilité (audit Google Lighthouse).</p>
+          </div>
+          <div class="tech-row"><span>HTML5</span><span>CSS3</span><span>JavaScript</span></div>
+        </article>
+
+        <article class="project-card">
+          <div>
+            <span class="project-tag">API Externe</span>
+            <h3>Découverte Cinéma</h3>
+            <p>Application web modulaire permettant de rechercher et explorer des films avec fiches détaillées via Fetch API.</p>
+          </div>
+          <div class="tech-row"><span>JS Modules</span><span>Fetch API</span><span>CSS Grid</span></div>
+        </article>
+
+        <article class="project-card">
+          <div>
+            <span class="project-tag">API RAWG</span>
+            <h3>Explorateur Jeux Vidéo</h3>
+            <p>Catalogue interactif de jeux vidéo filtrable par genre et plateforme, propulsé par l'API publique RAWG.</p>
+          </div>
+          <div class="tech-row"><span>JavaScript</span><span>REST API</span><span>Responsive</span></div>
+        </article>
+
+        <article class="project-card">
+          <div>
+            <span class="project-tag">Sport &amp; Data</span>
+            <h3>Stats Football</h3>
+            <p>Tableau de bord dynamique présentant classements, résultats et statistiques de matchs de football.</p>
+          </div>
+          <div class="tech-row"><span>HTML5</span><span>JS DOM</span><span>Data UI</span></div>
+        </article>
+
+        <article class="project-card">
+          <div>
+            <span class="project-tag">Simulation</span>
+            <h3>Automate Feu de Forêt</h3>
+            <p>Simulation graphique d'automate cellulaire gérant les grilles standard et toroïdale avec paramètres dynamiques.</p>
+          </div>
+          <div class="tech-row"><span>Python</span><span>Tkinter</span><span>Algorithmique</span></div>
+        </article>
+
+        <article class="project-card">
+          <div>
+            <span class="project-tag">Binôme</span>
+            <h3>Jeu de Plateau Algorithmique</h3>
+            <p>Jeu de stratégie tour par tour réalisé en binôme avec logique de déplacements, règles et interface graphique.</p>
+          </div>
+          <div class="tech-row"><span>Python</span><span>POO</span><span>Tkinter</span></div>
+        </article>
+      </div>
+
+      <div class="duel-card">
+        <div class="duel-header">
+          <span>⚔️ Arène III — Finale des Projets</span>
+          <span class="duel-score">Défends le code</span>
+        </div>
+        <div class="duel-stage">
+          <canvas class="duel-canvas" data-duel="2"></canvas>
+          <div class="duel-tip" data-tip="2">Clic = coup de sabre critique</div>
+          <div class="duel-overlay" data-overlay="2">
+            <h3 data-status="2">VICTOIRE !</h3>
+            <button class="btn btn-primary" data-revive="2">Ressusciter l'adversaire</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="saber-divider"></div>
+
+    <!-- Contact -->
+    <section id="contact">
+      <h2 class="section-title">Contact</h2>
+      <p class="section-subtitle">Disponible pour un stage, une alternance ou un projet étudiant. N'hésite pas à m'écrire !</p>
+
+      <div class="contact-grid">
+        <a href="mailto:domatinahoulrich@gmail.com" class="contact-item">
+          <div class="contact-icon">@</div>
+          <div>
+            <div style="font-weight:700;">Email personnel</div>
+            <div style="font-size:0.86rem; color:var(--text-muted);">domatinahoulrich@gmail.com</div>
+          </div>
+        </a>
+
+        <a href="mailto:ulrich.august-djomatin.aho@supinfo.com" class="contact-item">
+          <div class="contact-icon">@</div>
+          <div>
+            <div style="font-weight:700;">Email SUPINFO</div>
+            <div style="font-size:0.86rem; color:var(--text-muted);">ulrich.august-djomatin.aho@supinfo.com</div>
+          </div>
+        </a>
+
+        <a href="https://github.com/ulrich-devp" target="_blank" rel="noopener noreferrer" class="contact-item">
+          <div class="contact-icon">&lt;/&gt;</div>
+          <div>
+            <div style="font-weight:700;">GitHub</div>
+            <div style="font-size:0.86rem; color:var(--text-muted);">github.com/ulrich-devp</div>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 Auguste Ulrich Djomatin Aho — Construit avec passion &amp; sabres laser.
+  </footer>
+
+  <script>
+    // ==================== 1. THÈME CLAIR / SOMBRE ====================
+    var htmlEl = document.documentElement;
+    var themeBtn = document.getElementById('theme-toggle');
+
+    function getThemeColors() {
+      var isDark = htmlEl.getAttribute('data-theme') === 'dark';
+      return {
+        isDark: isDark,
+        accent: isDark ? '#1E6BFF' : '#C81D25',
+        accent2: isDark ? '#FF2A3B' : '#9E141A',
+        saber: isDark ? '#1E6BFF' : '#E01E26',
+        text: isDark ? '#F2F5FC' : '#1E1414',
+        enemy: isDark ? '#FF2A3B' : '#2B2120'
+      };
+    }
+
+    themeBtn.addEventListener('click', function () {
+      var next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      htmlEl.setAttribute('data-theme', next);
+      themeBtn.textContent = next === 'dark' ? '☀️ Mode clair' : '🌙 Mode sombre';
+    });
+
+    // ==================== 2. SABRE LASER D'ARRIÈRE-PLAN ====================
+    var bgSaberBlade = document.getElementById('bg-saber-blade');
+    var bgSaberToggle = document.getElementById('bg-saber-toggle');
+    var bgSaberOn = true;
+
+    function updateBgSaber() {
+      if (!bgSaberOn) {
+        bgSaberBlade.style.height = '0%';
+        bgSaberBlade.style.opacity = '0';
+        bgSaberToggle.style.opacity = '0.55';
+        return;
+      }
+      var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      var pct = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      bgSaberBlade.style.height = (pct * 100).toFixed(1) + '%';
+      bgSaberBlade.style.opacity = pct > 0.01 ? '1' : '0';
+      bgSaberToggle.style.opacity = '1';
+    }
+
+    bgSaberToggle.addEventListener('click', function () {
+      bgSaberOn = !bgSaberOn;
+      updateBgSaber();
+    });
+    window.addEventListener('scroll', updateBgSaber, { passive: true });
+    window.addEventListener('resize', updateBgSaber);
+    updateBgSaber();
+
+    // Séparateurs lumineux au scroll
+    var dividers = document.querySelectorAll('.saber-divider');
+    if ('IntersectionObserver' in window) {
+      var divObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) entry.target.classList.add('lit');
+        });
+      }, { threshold: 0.4 });
+      dividers.forEach(function (d) { divObs.observe(d); });
+    } else {
+      dividers.forEach(function (d) { d.classList.add('lit'); });
+    }
+
+    // ==================== 3. SÉLECTEUR D'ARME GLOBAL ====================
+    window.currentWeapon = 'saber';
+    var weaponBtns = document.querySelectorAll('.weapon-btn');
+    var duelTips = document.querySelectorAll('[data-tip]');
+
+    function updateWeaponTips() {
+      var msg = window.currentWeapon === 'saber'
+        ? 'Clic = coup de sabre critique'
+        : window.currentWeapon === 'blaster'
+          ? 'Clic = tirer un laser'
+          : 'Clic = faisceau plasma des réacteurs';
+      duelTips.forEach(function (t) { t.textContent = msg; });
+    }
+
+    weaponBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        weaponBtns.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        window.currentWeapon = btn.getAttribute('data-weapon');
+        updateWeaponTips();
+      });
+    });
+
+    // ==================== 4. LOGO AUD. EN 3D INTERACTIVE ====================
+    var logoCanvas = document.getElementById('logo-3d-canvas');
+    var logoCtx = logoCanvas.getContext('2d');
+    var logoMouse = { x: 0, y: 0, tx: 0, ty: 0 };
+
+    function resizeLogoCanvas() {
+      var rect = logoCanvas.getBoundingClientRect();
+      logoCanvas.width = Math.max(1, Math.floor(rect.width * (window.devicePixelRatio || 1)));
+      logoCanvas.height = Math.max(1, Math.floor(rect.height * (window.devicePixelRatio || 1)));
+    }
+    window.addEventListener('resize', resizeLogoCanvas);
+    resizeLogoCanvas();
+
+    window.addEventListener('mousemove', function (e) {
+      logoMouse.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+      logoMouse.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    function drawLogo3D(time) {
+      var w = logoCanvas.width;
+      var h = logoCanvas.height;
+      var dpr = window.devicePixelRatio || 1;
+      var colors = getThemeColors();
+      logoCtx.clearRect(0, 0, w, h);
+
+      logoMouse.x += (logoMouse.tx - logoMouse.x) * 0.08;
+      logoMouse.y += (logoMouse.ty - logoMouse.y) * 0.08;
+
+      var cx = w / 2;
+      var cy = h / 2;
+      var rotX = Math.sin(time * 0.0012) * 0.14 + logoMouse.y * 0.35;
+      var rotY = Math.cos(time * 0.0009) * 0.18 + logoMouse.x * 0.45;
+
+      // Anneau orbital subtil
+      logoCtx.save();
+      logoCtx.translate(cx, cy);
+      logoCtx.rotate(rotY * 0.35);
+      logoCtx.scale(1, 0.34);
+      logoCtx.beginPath();
+      logoCtx.arc(0, 0, Math.min(w, h) * 0.39, 0, Math.PI * 2);
+      logoCtx.strokeStyle = colors.accent;
+      logoCtx.globalAlpha = 0.28;
+      logoCtx.lineWidth = 3 * dpr;
+      logoCtx.stroke();
+      logoCtx.restore();
+
+      // Extrusion 3D "AUD."
+      var fontSize = Math.min(w * 0.28, h * 0.46);
+      var layers = 32;
+      var offsetX = -rotY * 46 * dpr;
+      var offsetY = -rotX * 36 * dpr;
+
+      logoCtx.save();
+      logoCtx.font = '900 ' + fontSize + 'px Inter, sans-serif';
+      logoCtx.textBaseline = 'middle';
+      logoCtx.textAlign = 'center';
+
+      var audWidth = logoCtx.measureText('AUD').width;
+      var dotWidth = logoCtx.measureText('.').width;
+      var totalW = audWidth + dotWidth;
+      var baseAudX = cx - totalW / 2 + audWidth / 2;
+      var baseDotX = cx + totalW / 2 - dotWidth / 2;
+
+      for (var i = layers; i >= 0; i--) {
+        var t = i / layers;
+        var lx = offsetX * t;
+        var ly = offsetY * t;
+        if (i === 0) {
+          logoCtx.fillStyle = colors.text;
+          logoCtx.shadowColor = colors.accent;
+          logoCtx.shadowBlur = 18 * dpr;
+        } else {
+          logoCtx.fillStyle = colors.isDark
+            ? 'rgba(30, 107, 255, ' + (0.14 + (1 - t) * 0.35) + ')'
+            : 'rgba(110, 20, 25, ' + (0.15 + (1 - t) * 0.35) + ')';
+          logoCtx.shadowBlur = 0;
+        }
+        logoCtx.fillText('AUD', baseAudX + lx, cy + ly);
+
+        // Point final bien rouge
+        if (i === 0) {
+          logoCtx.fillStyle = '#FF1F2D';
+          logoCtx.shadowColor = '#FF1F2D';
+          logoCtx.shadowBlur = 24 * dpr;
+        } else {
+          logoCtx.fillStyle = 'rgba(200, 20, 30, ' + (0.25 + (1 - t) * 0.4) + ')';
+          logoCtx.shadowBlur = 0;
+        }
+        logoCtx.fillText('.', baseDotX + lx, cy + ly);
+      }
+      logoCtx.restore();
+    }
+
+    // ==================== 5. CURSEUR GLOBAL POWER RANGER ROUGE ====================
+    var cursorCanvas = document.getElementById('global-cursor-canvas');
+    var cursorCtx = cursorCanvas.getContext('2d');
+    var gMouse = { x: window.innerWidth / 2, y: window.innerHeight / 2, vx: 0, vy: 0, angle: -0.4, down: false, slash: 0, recoil: 0 };
+    var gProjectiles = [];
+    var gSparks = [];
+
+    function resizeCursorCanvas() {
+      cursorCanvas.width = window.innerWidth;
+      cursorCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCursorCanvas);
+    resizeCursorCanvas();
+
+    window.addEventListener('mousemove', function (e) {
+      gMouse.vx = e.clientX - gMouse.x;
+      gMouse.vy = e.clientY - gMouse.y;
+      gMouse.x = e.clientX;
+      gMouse.y = e.clientY;
+      if (Math.hypot(gMouse.vx, gMouse.vy) > 1.5) {
+        gMouse.angle = Math.atan2(gMouse.vy, gMouse.vx);
+      }
+    });
+
+    window.addEventListener('mousedown', function (e) {
+      gMouse.down = true;
+      var colors = getThemeColors();
+      if (window.currentWeapon === 'saber') {
+        gMouse.slash = 1;
+        for (var i = 0; i < 10; i++) {
+          gSparks.push({
+            x: e.clientX + (Math.random() - 0.5) * 30,
+            y: e.clientY + (Math.random() - 0.5) * 30,
+            vx: (Math.random() - 0.5) * 9,
+            vy: (Math.random() - 0.5) * 9,
+            life: 16 + Math.random() * 10,
+            color: colors.saber
+          });
+        }
+      } else if (window.currentWeapon === 'blaster') {
+        gMouse.recoil = 1;
+        gProjectiles.push({
+          x: e.clientX + 26, y: e.clientY - 4,
+          vx: 18, vy: 0, life: 28, color: '#FF2A3B', type: 'laser'
+        });
+      } else if (window.currentWeapon === 'ship') {
+        gMouse.recoil = 1;
+        gProjectiles.push({
+          x: e.clientX - 24, y: e.clientY,
+          vx: -14, vy: 0, life: 22, color: colors.saber, type: 'plasma'
+        });
+      }
+    });
+    window.addEventListener('mouseup', function () { gMouse.down = false; });
+
+    function drawRangerHelmet(ctx, x, y, r) {
+      // Casque rouge style Power Ranger
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#D91A24';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.stroke();
+      // Visière noire
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.72, -r * 0.15);
+      ctx.lineTo(r * 0.72, -r * 0.15);
+      ctx.lineTo(r * 0.45, r * 0.35);
+      ctx.lineTo(-r * 0.45, r * 0.35);
+      ctx.closePath();
+      ctx.fillStyle = '#0D1017';
+      ctx.fill();
+      // Reflet blanc sur le haut du casque
+      ctx.beginPath();
+      ctx.arc(-r * 0.25, -r * 0.42, r * 0.22, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGlobalCursorOverlay() {
+      cursorCtx.clearRect(0, 0, cursorCanvas.width, cursorCanvas.height);
+      var colors = getThemeColors();
+
+      // Mise à jour projectiles globaux
+      for (var i = gProjectiles.length - 1; i >= 0; i--) {
+        var p = gProjectiles[i];
+        p.x += p.vx; p.y += p.vy; p.life--;
+        cursorCtx.save();
+        cursorCtx.strokeStyle = p.color;
+        cursorCtx.shadowColor = p.color;
+        cursorCtx.shadowBlur = 12;
+        cursorCtx.lineWidth = p.type === 'plasma' ? 10 : 4;
+        cursorCtx.beginPath();
+        cursorCtx.moveTo(p.x, p.y);
+        cursorCtx.lineTo(p.x - p.vx * 1.4, p.y - p.vy * 1.4);
+        cursorCtx.stroke();
+        cursorCtx.restore();
+        if (p.life <= 0) gProjectiles.splice(i, 1);
+      }
+
+      // Mise à jour étincelles globales
+      for (var j = gSparks.length - 1; j >= 0; j--) {
+        var s = gSparks[j];
+        s.x += s.vx; s.y += s.vy; s.life--;
+        cursorCtx.fillStyle = s.color;
+        cursorCtx.globalAlpha = Math.max(0, s.life / 24);
+        cursorCtx.fillRect(s.x, s.y, 3, 3);
+        cursorCtx.globalAlpha = 1;
+        if (s.life <= 0) gSparks.splice(j, 1);
+      }
+
+      gMouse.slash *= 0.82;
+      gMouse.recoil *= 0.78;
+
+      var x = gMouse.x;
+      var y = gMouse.y;
+
+      cursorCtx.save();
+      if (window.currentWeapon === 'saber') {
+        var swing = -0.65 + gMouse.slash * 1.6;
+        // Corps Ranger
+        cursorCtx.fillStyle = '#C81D25';
+        cursorCtx.fillRect(x - 6, y + 6, 12, 16);
+        cursorCtx.fillStyle = '#FFFFFF';
+        cursorCtx.fillRect(x - 6, y + 12, 12, 3);
+        // Casque
+        drawRangerHelmet(cursorCtx, x, y, 10);
+        // Sabre laser
+        cursorCtx.save();
+        cursorCtx.translate(x + 7, y + 8);
+        cursorCtx.rotate(swing);
+        cursorCtx.fillStyle = '#3A3D45';
+        cursorCtx.fillRect(0, -3, 12, 6);
+        cursorCtx.strokeStyle = '#FFFFFF';
+        cursorCtx.shadowColor = colors.saber;
+        cursorCtx.shadowBlur = 16;
+        cursorCtx.lineWidth = 5;
+        cursorCtx.beginPath();
+        cursorCtx.moveTo(12, 0);
+        cursorCtx.lineTo(54, 0);
+        cursorCtx.stroke();
+        cursorCtx.restore();
+      } else if (window.currentWeapon === 'blaster') {
+        var rx = -gMouse.recoil * 6;
+        cursorCtx.fillStyle = '#C81D25';
+        cursorCtx.fillRect(x - 6 + rx, y + 6, 12, 16);
+        cursorCtx.fillStyle = '#FFFFFF';
+        cursorCtx.fillRect(x - 6 + rx, y + 12, 12, 3);
+        drawRangerHelmet(cursorCtx, x + rx, y, 10);
+        // Blaster (canon + manche/crosse)
+        cursorCtx.fillStyle = '#1E2128';
+        cursorCtx.beginPath();
+        cursorCtx.moveTo(x + 8 + rx, y + 10);
+        cursorCtx.lineTo(x + 15 + rx, y + 10);
+        cursorCtx.lineTo(x + 12 + rx, y + 21);
+        cursorCtx.lineTo(x + 5 + rx, y + 21);
+        cursorCtx.closePath();
+        cursorCtx.fill();
+        cursorCtx.fillStyle = '#2B2E36';
+        cursorCtx.fillRect(x + 6 + rx, y + 4, 20, 7);
+        cursorCtx.fillStyle = '#FF2A3B';
+        cursorCtx.fillRect(x + 24 + rx, y + 5, 5, 5);
+      } else {
+        var sx = -gMouse.recoil * 7;
+        // Vaisseau spatial amélioré (chasseur futuriste)
+        cursorCtx.save();
+        cursorCtx.translate(x + sx, y);
+
+        // Double réacteur plasma animé à l'arrière
+        var flame = 12 + Math.sin(performance.now() * 0.04) * 5 + gMouse.recoil * 16;
+        cursorCtx.save();
+        cursorCtx.shadowColor = colors.saber;
+        cursorCtx.shadowBlur = 14;
+        cursorCtx.fillStyle = '#FFFFFF';
+        [-9, 9].forEach(function (ry) {
+          cursorCtx.beginPath();
+          cursorCtx.moveTo(-18, ry - 3.5);
+          cursorCtx.lineTo(-18 - flame, ry);
+          cursorCtx.lineTo(-18, ry + 3.5);
+          cursorCtx.closePath();
+          cursorCtx.fill();
+        });
+        cursorCtx.restore();
+
+        // Ailes delta latérales rouges
+        cursorCtx.beginPath();
+        cursorCtx.moveTo(6, -6);
+        cursorCtx.lineTo(-20, -24);
+        cursorCtx.lineTo(-24, -18);
+        cursorCtx.lineTo(-14, -4);
+        cursorCtx.closePath();
+        cursorCtx.fillStyle = '#C81D25';
+        cursorCtx.fill();
+        cursorCtx.strokeStyle = '#FFFFFF';
+        cursorCtx.lineWidth = 1.2;
+        cursorCtx.stroke();
+
+        cursorCtx.beginPath();
+        cursorCtx.moveTo(6, 6);
+        cursorCtx.lineTo(-20, 24);
+        cursorCtx.lineTo(-24, 18);
+        cursorCtx.lineTo(-14, 4);
+        cursorCtx.closePath();
+        cursorCtx.fillStyle = '#C81D25';
+        cursorCtx.fill();
+        cursorCtx.stroke();
+
+        // Canons laser sur les ailes
+        cursorCtx.fillStyle = '#2B2E36';
+        cursorCtx.fillRect(-10, -22, 16, 3.5);
+        cursorCtx.fillRect(-10, 18.5, 16, 3.5);
+
+        // Fuselage principal profilé
+        cursorCtx.beginPath();
+        cursorCtx.moveTo(34, 0);
+        cursorCtx.lineTo(14, -9);
+        cursorCtx.lineTo(-20, -11);
+        cursorCtx.lineTo(-22, -6);
+        cursorCtx.lineTo(-18, 0);
+        cursorCtx.lineTo(-22, 6);
+        cursorCtx.lineTo(-20, 11);
+        cursorCtx.lineTo(14, 9);
+        cursorCtx.closePath();
+        cursorCtx.fillStyle = '#F1F5F9';
+        cursorCtx.fill();
+        cursorCtx.strokeStyle = '#C81D25';
+        cursorCtx.lineWidth = 1.8;
+        cursorCtx.stroke();
+
+        // Lignes de structure & nez rouge
+        cursorCtx.beginPath();
+        cursorCtx.moveTo(34, 0);
+        cursorCtx.lineTo(22, -5.5);
+        cursorCtx.lineTo(22, 5.5);
+        cursorCtx.closePath();
+        cursorCtx.fillStyle = '#C81D25';
+        cursorCtx.fill();
+
+        // Cockpit en dôme avec le Ranger rouge visible
+        cursorCtx.beginPath();
+        cursorCtx.ellipse(2, 0, 11, 8, 0, 0, Math.PI * 2);
+        cursorCtx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        cursorCtx.fill();
+        cursorCtx.strokeStyle = '#38BDF8';
+        cursorCtx.lineWidth = 1.4;
+        cursorCtx.stroke();
+
+        drawRangerHelmet(cursorCtx, 2, 0, 6.5);
+
+        // Reflet sur la verrière
+        cursorCtx.beginPath();
+        cursorCtx.ellipse(5, -3.5, 4.5, 1.8, -0.2, 0, Math.PI * 2);
+        cursorCtx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        cursorCtx.fill();
+        cursorCtx.restore();
+      }
+      cursorCtx.restore();
+    }
+
+    // ==================== 6. LES 3 ARÈNES DE DUELS JOUABLES ====================
+    var duelCanvases = document.querySelectorAll('.duel-canvas');
+    var duels = [];
+    var bossConfigs = [
+      {
+        name: 'Seigneur Noir',
+        maxHp: 500,
+        bodyColor: '#14161F',
+        capeColor: '#0A0B10',
+        trimColor: '#383C4D',
+        glowColor: '#FF2A3B',
+        bladeColor: '#FF1F2D',
+        scale: 1.0
+      },
+      {
+        name: 'Cyber-Assassin',
+        maxHp: 750,
+        bodyColor: '#1B2230',
+        capeColor: '#0E131D',
+        trimColor: '#3A4B66',
+        glowColor: '#00E5FF',
+        bladeColor: '#00E5FF',
+        scale: 0.96
+      },
+      {
+        name: 'Titan de l\'Ombre',
+        maxHp: 1000,
+        bodyColor: '#1E1524',
+        capeColor: '#110B17',
+        trimColor: '#D4AF37',
+        glowColor: '#C026D3',
+        bladeColor: '#E879F9',
+        scale: 1.18
+      }
+    ];
+
+    duelCanvases.forEach(function (canvas, idx) {
+      var cfg = bossConfigs[idx] || bossConfigs[0];
+      var d = {
+        canvas: canvas,
+        ctx: canvas.getContext('2d'),
+        idx: idx,
+        boss: cfg,
+        maxEnemyHp: cfg.maxHp,
+        enemyHp: cfg.maxHp,
+        playerHp: 100,
+        state: 'fighting',
+        enemyX: 0.72,
+        enemyY: 0.56,
+        enemyPhase: idx * 1.9,
+        pointer: { x: 200, y: 150, px: 200, py: 150, speed: 0, inside: false },
+        projectiles: [],
+        enemyProjectiles: [],
+        enemyFireCooldown: 55 + idx * 10,
+        beams: [],
+        sparks: [],
+        floaters: [],
+        overlay: document.querySelector('[data-overlay="' + idx + '"]'),
+        statusEl: document.querySelector('[data-status="' + idx + '"]'),
+        reviveBtn: document.querySelector('[data-revive="' + idx + '"]')
+      };
+
+      function resize() {
+        var rect = canvas.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.floor(rect.width));
+        canvas.height = Math.max(1, Math.floor(rect.height));
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      canvas.addEventListener('mouseenter', function () { d.pointer.inside = true; });
+      canvas.addEventListener('mouseleave', function () { d.pointer.inside = false; });
+      canvas.addEventListener('mousemove', function (e) {
+        var r = canvas.getBoundingClientRect();
+        var nx = e.clientX - r.left;
+        var ny = e.clientY - r.top;
+        d.pointer.speed = Math.hypot(nx - d.pointer.x, ny - d.pointer.y);
+        d.pointer.px = d.pointer.x;
+        d.pointer.py = d.pointer.y;
+        d.pointer.x = nx;
+        d.pointer.y = ny;
+      });
+
+      canvas.addEventListener('mousedown', function (e) {
+        if (d.state !== 'fighting') return;
+        var r = canvas.getBoundingClientRect();
+        var mx = e.clientX - r.left;
+        var my = e.clientY - r.top;
+        var ex = d.enemyX * canvas.width;
+        var ey = d.enemyY * canvas.height;
+        var colors = getThemeColors();
+
+        if (window.currentWeapon === 'saber') {
+          var dist = Math.hypot(mx - ex, my - (ey - 10));
+          if (dist < 115) {
+            hitEnemy(d, 25, '-25 CRIT!', ex, ey - 55, '#FFD43B');
+          }
+        } else if (window.currentWeapon === 'blaster') {
+          var angle = Math.atan2((ey - 12) - my, ex - mx);
+          d.projectiles.push({
+            x: mx,
+            y: my,
+            px: mx,
+            py: my,
+            vx: Math.cos(angle) * 18,
+            vy: Math.sin(angle) * 18,
+            life: 60,
+            color: '#FF2A3B'
+          });
+        } else if (window.currentWeapon === 'ship') {
+          var dx = ex - mx;
+          var dy = (ey - 10) - my;
+          var distShip = Math.hypot(dx, dy);
+          var hitPlasma = distShip < 290;
+          var endX = hitPlasma ? ex : mx + (dx / (distShip || 1)) * 220;
+          var endY = hitPlasma ? (ey - 10) : my + (dy / (distShip || 1)) * 220;
+          d.beams.push({ x1: mx, y1: my, x2: endX, y2: endY, life: 14, color: colors.saber });
+          if (hitPlasma) {
+            hitEnemy(d, 20, '-20 PLASMA!', ex, ey - 60, colors.saber);
+          }
+        }
+      });
+
+      d.reviveBtn.addEventListener('click', function () {
+        d.enemyHp = d.maxEnemyHp;
+        d.playerHp = 100;
+        d.state = 'fighting';
+        d.overlay.classList.remove('visible');
+        d.projectiles = [];
+        d.enemyProjectiles = [];
+        d.enemyFireCooldown = 60;
+        d.beams = [];
+        for (var i = 0; i < 18; i++) {
+          d.sparks.push({
+            x: d.enemyX * canvas.width + (Math.random() - 0.5) * 40,
+            y: d.enemyY * canvas.height + (Math.random() - 0.5) * 60,
+            vx: (Math.random() - 0.5) * 6,
+            vy: -Math.random() * 6 - 1,
+            life: 24 + Math.random() * 14,
+            color: d.boss.glowColor
+          });
+        }
+      });
+
+      duels.push(d);
+    });
+
+    function hitPlayer(d, dmg, label, x, y, color) {
+      if (d.playerHp <= 0 || d.state !== 'fighting') return;
+      d.playerHp = Math.max(0, d.playerHp - dmg);
+      d.floaters.push({ x: x, y: y, text: label, color: color, life: 36 });
+      for (var i = 0; i < 10; i++) {
+        d.sparks.push({
+          x: x,
+          y: y,
+          vx: (Math.random() - 0.5) * 8,
+          vy: (Math.random() - 0.5) * 8,
+          life: 14 + Math.random() * 10,
+          color: color
+        });
+      }
+      if (d.playerHp <= 0) {
+        d.state = 'defeat';
+        d.statusEl.textContent = 'DÉFAITE ! ' + d.boss.name + ' t\'a vaincu';
+        d.reviveBtn.textContent = 'Recommencer le duel';
+        d.overlay.classList.add('visible');
+      }
+    }
+
+    function hitEnemy(d, dmg, label, x, y, color) {
+      if (d.enemyHp <= 0 || d.state !== 'fighting') return;
+      d.enemyHp = Math.max(0, d.enemyHp - dmg);
+      d.floaters.push({ x: x, y: y, text: label, color: color, life: 36 });
+      for (var i = 0; i < 12; i++) {
+        d.sparks.push({
+          x: x,
+          y: y,
+          vx: (Math.random() - 0.5) * 9,
+          vy: (Math.random() - 0.5) * 9,
+          life: 16 + Math.random() * 12,
+          color: color
+        });
+      }
+      if (d.enemyHp <= 0) {
+        d.state = 'victory';
+        d.statusEl.textContent = 'VICTOIRE ! ' + d.boss.name + ' vaincu';
+        d.reviveBtn.textContent = 'Ressusciter l\'adversaire';
+        d.overlay.classList.add('visible');
+      }
+    }
+
+    function drawDuelScene(d, time) {
+      var ctx = d.ctx;
+      var w = d.canvas.width;
+      var h = d.canvas.height;
+      var colors = getThemeColors();
+      var boss = d.boss;
+      ctx.clearRect(0, 0, w, h);
+
+      // Sol de l'arène en perspective
+      ctx.save();
+      ctx.strokeStyle = colors.isDark ? 'rgba(30, 107, 255, 0.22)' : 'rgba(200, 29, 37, 0.16)';
+      ctx.lineWidth = 1;
+      var horizon = h * 0.62;
+      for (var gy = horizon; gy < h; gy += 22) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Mouvement de l'adversaire
+      var ex = (d.enemyX + Math.sin(time * 0.0018 + d.enemyPhase) * 0.06) * w;
+      var ey = (d.enemyY + Math.cos(time * 0.0024 + d.enemyPhase) * 0.04) * h;
+
+      // Riposte des méchants (tirs vers le joueur)
+      if (d.state === 'fighting' && d.enemyHp > 0 && d.pointer.inside) {
+        d.enemyFireCooldown--;
+        if (d.enemyFireCooldown <= 0) {
+          var targetX = d.pointer.x;
+          var targetY = d.pointer.y;
+          var ang = Math.atan2(targetY - (ey - 10), targetX - ex);
+          var speed = 5.5 + d.idx * 1.4;
+          var dmg = 8 + d.idx * 3;
+          d.enemyProjectiles.push({
+            x: ex - 10,
+            y: ey - 10,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed,
+            dmg: dmg,
+            life: 160,
+            color: d.boss.bladeColor
+          });
+          // Cadence de tir plus rapide selon le boss
+          d.enemyFireCooldown = Math.max(38, 88 - d.idx * 18) + Math.random() * 22;
+        }
+      }
+
+      // Adversaire 3D stylisé unique selon l'arène
+      if (d.enemyHp > 0) {
+        ctx.save();
+        ctx.translate(ex, ey);
+        ctx.scale(boss.scale, boss.scale);
+
+        // Cape sombre flottante
+        var capeWave = Math.sin(time * 0.008 + d.enemyPhase) * 10;
+        ctx.beginPath();
+        ctx.moveTo(-12, -20);
+        ctx.lineTo(14, -20);
+        ctx.lineTo(36 + capeWave, 42);
+        ctx.lineTo(-4 + capeWave * 0.6, 38);
+        ctx.closePath();
+        ctx.fillStyle = boss.capeColor;
+        ctx.fill();
+        ctx.strokeStyle = boss.glowColor;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Jambes blindées
+        ctx.fillStyle = boss.bodyColor;
+        ctx.fillRect(-12, 24, 9, 24);
+        ctx.fillRect(3, 24, 9, 24);
+
+        // Torse / Armure unique
+        ctx.fillStyle = boss.bodyColor;
+        ctx.fillRect(-16, -22, 32, 48);
+        ctx.strokeStyle = boss.trimColor;
+        ctx.lineWidth = 1.8;
+        ctx.strokeRect(-16, -22, 32, 48);
+
+        // Épaulières distinctives
+        ctx.fillStyle = boss.capeColor;
+        ctx.beginPath();
+        ctx.moveTo(-16, -22);
+        ctx.lineTo(d.idx === 2 ? -35 : -30, d.idx === 1 ? -28 : -14);
+        ctx.lineTo(-16, -6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(16, -22);
+        ctx.lineTo(d.idx === 2 ? 35 : 30, d.idx === 1 ? -28 : -14);
+        ctx.lineTo(16, -6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Plastron énergétique + ceinture lumineuse
+        ctx.fillStyle = boss.glowColor;
+        ctx.shadowColor = boss.glowColor;
+        ctx.shadowBlur = 12;
+        if (d.idx === 1) {
+          ctx.beginPath();
+          ctx.arc(0, -4, 6, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-5, -10, 10, 12);
+        }
+        ctx.fillRect(-15, 16, 30, 4);
+        ctx.shadowBlur = 0;
+
+        // Casque / tête
+        ctx.beginPath();
+        ctx.arc(0, -39, 15, 0, Math.PI * 2);
+        ctx.fillStyle = boss.bodyColor;
+        ctx.fill();
+        ctx.strokeStyle = boss.trimColor;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Cornes / antennes différentes selon le boss
+        ctx.fillStyle = boss.trimColor;
+        if (d.idx === 0) {
+          // Seigneur Noir : cornes courbées
+          ctx.beginPath();
+          ctx.moveTo(-12, -48);
+          ctx.lineTo(-18, -62);
+          ctx.lineTo(-4, -52);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(12, -48);
+          ctx.lineTo(18, -62);
+          ctx.lineTo(4, -52);
+          ctx.closePath();
+          ctx.fill();
+        } else if (d.idx === 1) {
+          // Cyber-Assassin : antenne verticale lumineuse
+          ctx.fillStyle = boss.glowColor;
+          ctx.fillRect(-2, -62, 4, 12);
+          ctx.fillRect(-14, -44, 28, 3);
+        } else {
+          // Titan de l'Ombre : couronne impériale
+          ctx.beginPath();
+          ctx.moveTo(-14, -48);
+          ctx.lineTo(-18, -66);
+          ctx.lineTo(-6, -54);
+          ctx.lineTo(0, -70);
+          ctx.lineTo(6, -54);
+          ctx.lineTo(18, -66);
+          ctx.lineTo(14, -48);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Visière / yeux lumineux
+        ctx.fillStyle = boss.glowColor;
+        ctx.shadowColor = boss.glowColor;
+        ctx.shadowBlur = 12;
+        if (d.idx === 1) {
+          // Visière cyber continue
+          ctx.fillRect(-10, -42, 20, 5);
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(-9, -41);
+          ctx.lineTo(-2, -37);
+          ctx.lineTo(-9, -35);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(9, -41);
+          ctx.lineTo(2, -37);
+          ctx.lineTo(9, -35);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+
+        // Lame ennemie
+        var swordAngle = Math.sin(time * (d.idx === 1 ? 0.009 : 0.006) + d.enemyPhase) * 0.7 - 2.1;
+        ctx.rotate(swordAngle);
+        ctx.fillStyle = '#2B2F3B';
+        ctx.fillRect(0, -3, 12, 6);
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.shadowColor = boss.bladeColor;
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = d.idx === 2 ? 7 : 5;
+        ctx.beginPath();
+        ctx.moveTo(12, 0);
+        ctx.lineTo(d.idx === 2 ? 90 : 76, 0);
+        ctx.stroke();
+        if (d.idx === 1) {
+          // Double lame pour le Cyber-Assassin
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-42, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Collisions Blaster (arrêt net sur la hitbox)
+      for (var i = d.projectiles.length - 1; i >= 0; i--) {
+        var p = d.projectiles[i];
+        p.px = p.x; p.py = p.y;
+        p.x += p.vx; p.y += p.vy;
+        p.life--;
+
+        var hitBody = d.enemyHp > 0 && Math.abs(p.x - ex) < 28 && p.y > ey - 58 && p.y < ey + 40;
+        if (hitBody) {
+          hitEnemy(d, 14, '-14', p.x, p.y - 10, p.color);
+          d.projectiles.splice(i, 1);
+          continue;
+        }
+        if (p.life <= 0 || p.x < 0 || p.x > w || p.y < 0 || p.y > h) {
+          d.projectiles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(p.px, p.py);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Projectiles ennemis (riposte des boss)
+      for (var ep = d.enemyProjectiles.length - 1; ep >= 0; ep--) {
+        var eproj = d.enemyProjectiles[ep];
+        eproj.x += eproj.vx;
+        eproj.y += eproj.vy;
+        eproj.life--;
+
+        var hitPlayerNow = d.pointer.inside && Math.hypot(eproj.x - d.pointer.x, eproj.y - d.pointer.y) < 22;
+        if (hitPlayerNow) {
+          hitPlayer(d, eproj.dmg, '-' + eproj.dmg, eproj.x, eproj.y - 14, '#FF2A3B');
+          d.enemyProjectiles.splice(ep, 1);
+          continue;
+        }
+        if (eproj.life <= 0 || eproj.x < 0 || eproj.x > w || eproj.y < 0 || eproj.y > h) {
+          d.enemyProjectiles.splice(ep, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = eproj.color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(eproj.x, eproj.y, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Faisceaux plasma (Vaisseau)
+      for (var b = d.beams.length - 1; b >= 0; b--) {
+        var bm = d.beams[b];
+        bm.life--;
+        ctx.save();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.shadowColor = bm.color;
+        ctx.shadowBlur = 20;
+        ctx.lineWidth = Math.max(2, bm.life * 0.9);
+        ctx.beginPath();
+        ctx.moveTo(bm.x1, bm.y1);
+        ctx.lineTo(bm.x2, bm.y2);
+        ctx.stroke();
+        ctx.restore();
+        if (bm.life <= 0) d.beams.splice(b, 1);
+      }
+
+      // Étincelles
+      for (var s = d.sparks.length - 1; s >= 0; s--) {
+        var sp = d.sparks[s];
+        sp.x += sp.vx; sp.y += sp.vy; sp.life--;
+        ctx.fillStyle = sp.color;
+        ctx.fillRect(sp.x, sp.y, 3, 3);
+        if (sp.life <= 0) d.sparks.splice(s, 1);
+      }
+
+      // Dégâts flottants
+      for (var f = d.floaters.length - 1; f >= 0; f--) {
+        var fl = d.floaters[f];
+        fl.y -= 1.2; fl.life--;
+        ctx.save();
+        ctx.font = '900 15px Nunito, sans-serif';
+        ctx.fillStyle = fl.color;
+        ctx.globalAlpha = Math.max(0, fl.life / 36);
+        ctx.fillText(fl.text, fl.x - 16, fl.y);
+        ctx.restore();
+        if (fl.life <= 0) d.floaters.splice(f, 1);
+      }
+
+      // Barres de vie (HP)
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillRect(16, 16, 160, 12);
+      ctx.fillStyle = d.playerHp > 30 ? colors.accent : '#FF2A3B';
+      ctx.fillRect(16, 16, 160 * (d.playerHp / 100), 12);
+
+      ctx.save();
+      ctx.font = '700 11px Nunito, sans-serif';
+      ctx.fillStyle = colors.text;
+      ctx.textAlign = 'left';
+      ctx.fillText('Power Ranger Rouge (' + d.playerHp + '/100)', 16, 42);
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillRect(w - 176, 16, 160, 12);
+      ctx.fillStyle = d.boss.glowColor;
+      ctx.fillRect(w - 176, 16, 160 * (d.enemyHp / d.maxEnemyHp), 12);
+
+      ctx.save();
+      ctx.font = '700 11px Nunito, sans-serif';
+      ctx.fillStyle = colors.text;
+      ctx.textAlign = 'right';
+      ctx.fillText(d.boss.name + ' (' + d.enemyHp + '/' + d.maxEnemyHp + ')', w - 16, 42);
+      ctx.restore();
+    }
+
+    // ==================== BOUCLE PRINCIPALE ====================
+    function animate(time) {
+      drawLogo3D(time);
+      drawGlobalCursorOverlay();
+      for (var i = 0; i < duels.length; i++) {
+        drawDuelScene(duels[i], time);
+      }
+      requestAnimationFrame(animate);
+    }
+    window.onload = function () {
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
